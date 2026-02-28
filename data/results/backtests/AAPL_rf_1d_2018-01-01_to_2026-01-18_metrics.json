@@ -6,117 +6,15 @@
   "end": "2026-01-18",
   "top_pct": 0.1,
   "sell_pct": 0.1,
-  "buy_threshold_used": 0.627373,
-  "sell_threshold_used": 0.3018,
+  "buy_threshold_used": 0.645753,
+  "sell_threshold_used": 0.329544,
   "start_equity": 10000.0,
-  "end_equity": 43418.15,
-  "pnl": 33418.15,
-  "roi": 3.341815,
-  "max_drawdown": -0.311609,
-  "sharpe": 1.080882,
-  "n_trades": 400,
-  "win_rate": 0.4623115577889447,
-  "temporal_analysis": {
-    "yearly_stats": [
-      {
-        "year": 2018,
-        "buy_count": 43,
-        "sell_count": 9,
-        "hold_count": 170,
-        "total_count": 222,
-        "buy_rate": 0.19369369369369369,
-        "sell_rate": 0.04054054054054054,
-        "avg_proba": 0.5205533320365168
-      },
-      {
-        "year": 2019,
-        "buy_count": 43,
-        "sell_count": 11,
-        "hold_count": 198,
-        "total_count": 252,
-        "buy_rate": 0.17063492063492064,
-        "sell_rate": 0.04365079365079365,
-        "avg_proba": 0.5457506650193527
-      },
-      {
-        "year": 2020,
-        "buy_count": 32,
-        "sell_count": 15,
-        "hold_count": 206,
-        "total_count": 253,
-        "buy_rate": 0.12648221343873517,
-        "sell_rate": 0.05928853754940711,
-        "avg_proba": 0.5188627463366708
-      },
-      {
-        "year": 2021,
-        "buy_count": 19,
-        "sell_count": 6,
-        "hold_count": 227,
-        "total_count": 252,
-        "buy_rate": 0.07539682539682539,
-        "sell_rate": 0.023809523809523808,
-        "avg_proba": 0.5145664583577343
-      },
-      {
-        "year": 2022,
-        "buy_count": 27,
-        "sell_count": 34,
-        "hold_count": 190,
-        "total_count": 251,
-        "buy_rate": 0.10756972111553785,
-        "sell_rate": 0.13545816733067728,
-        "avg_proba": 0.46549292424540273
-      },
-      {
-        "year": 2023,
-        "buy_count": 34,
-        "sell_count": 18,
-        "hold_count": 198,
-        "total_count": 250,
-        "buy_rate": 0.136,
-        "sell_rate": 0.072,
-        "avg_proba": 0.48888400340230215
-      },
-      {
-        "year": 2024,
-        "buy_count": 2,
-        "sell_count": 55,
-        "hold_count": 195,
-        "total_count": 252,
-        "buy_rate": 0.007936507936507936,
-        "sell_rate": 0.21825396825396826,
-        "avg_proba": 0.3808487449510022
-      },
-      {
-        "year": 2025,
-        "buy_count": 0,
-        "sell_count": 52,
-        "hold_count": 198,
-        "total_count": 250,
-        "buy_rate": 0.0,
-        "sell_rate": 0.208,
-        "avg_proba": 0.34555968996623243
-      },
-      {
-        "year": 2026,
-        "buy_count": 0,
-        "sell_count": 0,
-        "hold_count": 10,
-        "total_count": 10,
-        "buy_rate": 0.0,
-        "sell_rate": 0.0,
-        "avg_proba": 0.36019884318472983
-      }
-    ],
-    "bias_analysis": {
-      "recent_sell_rate": 0.104,
-      "early_sell_rate": 0.042095667095667096,
-      "sell_rate_increase": 0.0619043329043329,
-      "recent_avg_proba": 0.35287926657548113,
-      "early_avg_proba": 0.5331519985279347,
-      "proba_decrease": 0.18027273195245358,
-      "has_temporal_bias": true
-    }
-  }
+  "end_equity": 40471.56,
+  "pnl": 30471.56,
+  "roi": 3.047156,
+  "max_drawdown": -0.207143,
+  "sharpe": 1.238339,
+  "n_trades": 395,
+  "win_rate": 0.44387755102040816,
+  "temporal_analysis": {}
 }
