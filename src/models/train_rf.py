@@ -37,11 +37,11 @@ def temporal_validation_split(df: pd.DataFrame, n_splits: int = 5) -> list:
     Returns list of (train_idx, val_idx) tuples for each split.
     """
     total_len = len(df)
-    min_train_size = total_len // (n_splits + 1)  # Ensure enough data for training
+    min_train_size = total_len // (n_splits + 1)  
     
     splits = []
     for i in range(n_splits):
-        # Expanding window: train on increasingly more data
+        
         train_end = min_train_size + (i * min_train_size)
         val_start = train_end
         val_end = min(train_end + min_train_size, total_len)
@@ -66,11 +66,11 @@ def evaluate_temporal_splits(X: np.ndarray, y: np.ndarray, splits: list, top_pct
         X_train_fold, X_val_fold = X[train_idx], X[val_idx]
         y_train_fold, y_val_fold = y[train_idx], y[val_idx]
         
-        # Clone and fit model for this fold
+        
         fold_model = RandomForestClassifier(**rf_params)
         fold_model.fit(X_train_fold, y_train_fold)
         
-        # Predict and evaluate
+        
         proba = fold_model.predict_proba(X_val_fold)[:, 1]
         preds, thr = decide_by_top_pct(proba, top_pct)
         
@@ -131,7 +131,7 @@ def main():
     print(f"Target distribution: {np.bincount(y)} (0={np.mean(y==0):.3f}, 1={np.mean(y==1):.3f})")
     print(f"Date range: {df['timestamp'].iloc[0] if 'timestamp' in df.columns else 'N/A'} to {df['timestamp'].iloc[-1] if 'timestamp' in df.columns else 'N/A'}")
 
-    # Random Forest parameters with better regularization
+    # Random Forest parameters 
     rf_params = {
         'n_estimators': args.n_estimators,
         'max_depth': args.max_depth,
@@ -145,15 +145,15 @@ def main():
         'oob_score': True  # Out-of-bag scoring
     }
 
-    # Temporal validation to detect regime changes
+    # Temporal validation 
     if args.temporal_validation:
         print("\n==================== Temporal Validation ====================")
         splits = temporal_validation_split(df, n_splits=5)
         temporal_results = evaluate_temporal_splits(X, y, splits, args.top_pct, rf_params)
         
-        # Check for performance degradation in recent periods
-        recent_performance = [r['f1_score'] for r in temporal_results[-2:]]  # Last 2 folds
-        early_performance = [r['f1_score'] for r in temporal_results[:2]]   # First 2 folds
+        # Check for performance degradation 
+        recent_performance = [r['f1_score'] for r in temporal_results[-2:]]  
+        early_performance = [r['f1_score'] for r in temporal_results[:2]]   
         
         if len(recent_performance) > 0 and len(early_performance) > 0:
             recent_avg = np.mean(recent_performance)

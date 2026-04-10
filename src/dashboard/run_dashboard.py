@@ -11,7 +11,7 @@ from pathlib import Path
 
 def main():
     """Run the Streamlit dashboard"""
-    # Get the project root (two levels up from this script)
+    
     script_dir = Path(__file__).parent
     project_root = script_dir.parent.parent
     dashboard_path = script_dir / "app.py"
@@ -20,7 +20,7 @@ def main():
         print(f"❌ Dashboard not found at {dashboard_path}")
         sys.exit(1)
     
-    # Change to project root directory
+    
     os.chdir(project_root)
     
     print(f"🚀 Starting AI Trading System Dashboard...")

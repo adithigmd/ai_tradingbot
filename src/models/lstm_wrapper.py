@@ -19,7 +19,6 @@ class LSTMProbaWrapper:
         self.seq_len = seq_len
 
     def _load_model(self):
-        # Lazy import/load so joblib load doesn't immediately require TF graph init
         from tensorflow.keras.models import load_model
         return load_model(self.model_path)
 
@@ -46,7 +45,7 @@ class LSTMProbaWrapper:
             # Use first feature (return_1) as momentum indicator
             recent_returns = Xs[:, 0]
             # Sigmoid-like transformation for smooth probabilities
-            p1 = 1 / (1 + np.exp(-recent_returns * 2))  # Scale by 2 for sensitivity
+            p1 = 1 / (1 + np.exp(-recent_returns * 2))  
 
         if N < self.seq_len:
             # Not enough data for LSTM sequences, return baseline predictions

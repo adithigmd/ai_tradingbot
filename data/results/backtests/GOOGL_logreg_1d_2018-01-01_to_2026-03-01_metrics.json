@@ -1,0 +1,20 @@
+{
+  "ticker": "GOOGL",
+  "model": "logreg",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 9999.0,
+  "end_equity": 37541.35,
+  "pnl": 27542.35,
+  "roi": 2.75451,
+  "max_drawdown": -0.206129,
+  "sharpe": 1.032491,
+  "n_trades": 2000,
+  "win_rate": 0.5347826086956522,
+  "temporal_analysis": {}
+}

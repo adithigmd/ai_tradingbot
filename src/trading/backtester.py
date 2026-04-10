@@ -8,12 +8,15 @@ from src.config import DATA_PROCESSED, RESULTS_MODELS, RESULTS_BACKTESTS
 from src.features.build_features import FEATURE_COLS
 
 
-def decide_thresholds(proba: np.ndarray, top_pct: float, sell_pct: float):
+def decide_thresholds(proba: np.ndarray, top_pct: float, sell_pct: float, use_fixed: bool = False):
     """
     top_pct: fraction for BUY signals (top tail)
     sell_pct: fraction for SELL signals (bottom tail)
+    use_fixed: if True, use fixed 0.5 buy threshold and 0.5 sell threshold (standard)
     Returns: (buy_thr, sell_thr)
     """
+    if use_fixed:
+        return 0.5, 0.5
     s = pd.Series(proba)
     buy_thr = float(s.quantile(1.0 - top_pct))
     sell_thr = float(s.quantile(sell_pct))
@@ -114,6 +117,28 @@ def analyze_temporal_bias(decisions_df: pd.DataFrame, proba: np.ndarray) -> dict
     return {"n_trades": n_trades, "win_rate": win_rate}
 
 
+def compute_atr(df: pd.DataFrame, period: int = 14) -> np.ndarray:
+    """Average True Range — measures volatility per bar."""
+    high = df["close"].values  # fallback if no high/low
+    low  = df["close"].values
+    close = df["close"].values
+
+    if "high" in df.columns and "low" in df.columns:
+        high = df["high"].values
+        low  = df["low"].values
+
+    tr = np.maximum(high - low,
+         np.maximum(np.abs(high - np.roll(close, 1)),
+                    np.abs(low  - np.roll(close, 1))))
+    tr[0] = high[0] - low[0]
+
+    atr = np.zeros(len(tr))
+    atr[period - 1] = tr[:period].mean()
+    for i in range(period, len(tr)):
+        atr[i] = (atr[i - 1] * (period - 1) + tr[i]) / period
+    return atr
+
+
 def run_backtest(
     df: pd.DataFrame,
     proba: np.ndarray,
@@ -121,44 +146,110 @@ def run_backtest(
     sell_thr: float,
     start_cash: float = 10_000.0,
     trade_frac: float = 0.10,
+    commission: float = 0.001,
+    # ── Experimental filters ──────────────────────────────────────────────
+    atr_stop_multiplier: float = 0.0,   # 0 = disabled. e.g. 2.0 = exit if price drops 2×ATR from entry
+    noise_gate_min_proba: float = 0.0,  # 0 = disabled. e.g. 0.55 = only trade when |p - 0.5| > 0.05
+    regime_col: str = "",               # "" = disabled. e.g. "trend_regime" = only BUY in bull regime
+    confidence_sizing: bool = False,    # scale trade_frac by signal confidence
 ):
+    # Reset index to ensure positional access works
+    df = df.reset_index(drop=True)
+    
     cash = float(start_cash)
     position = 0.0  # shares
     decisions = []
+    entry_price = 0.0   # for ATR stop tracking
 
-    top_pct_label = None  # just for nicer reason strings
+    # Pre-compute ATR if stop is enabled
+    atr = compute_atr(df) if atr_stop_multiplier > 0 else np.zeros(len(df))
+
+    # Pre-fetch regime column if enabled
+    regime_vals = df[regime_col].values if regime_col and regime_col in df.columns else None
 
     for i in range(len(df)):
-        price = float(df.loc[i, "close"])
-        timestamp = str(df.loc[i, "timestamp"])
+        price = float(df.iloc[i]["close"])
+        timestamp = str(df.iloc[i]["timestamp"])
         p_up = float(proba[i])
 
         action = "HOLD"
+        reason = ""
 
-        # --- Decision logic ---
-        if p_up >= buy_thr and cash > 0:
-            # BUY fraction of remaining cash
-            spend = cash * trade_frac
+        # ── Filter 1: Noise Gate ──────────────────────────────────────────
+        # Only act when model confidence is meaningfully above 0.5
+        signal_strength = abs(p_up - 0.5)
+        noise_blocked = noise_gate_min_proba > 0 and signal_strength < (noise_gate_min_proba - 0.5)
+
+        # ── Filter 2: Regime Guard ────────────────────────────────────────
+        # Only BUY when market is in a bull regime (regime_col == 1)
+        in_bull_regime = True
+        if regime_vals is not None:
+            in_bull_regime = bool(regime_vals[i] == 1)
+
+        # ── Filter 3: ATR Stop ────────────────────────────────────────────
+        # Force SELL if price drops more than N×ATR below entry
+        atr_stop_triggered = False
+        if atr_stop_multiplier > 0 and position > 0 and entry_price > 0:
+            stop_level = entry_price - atr_stop_multiplier * atr[i]
+            if price < stop_level:
+                atr_stop_triggered = True
+
+        # ── Filter 4: Confidence-based position sizing ────────────────────
+        if confidence_sizing:
+            # Scale between 50% and 150% of base trade_frac based on confidence
+            confidence_scale = 0.5 + signal_strength * 2.0  # 0.5–1.5×
+            effective_frac = min(trade_frac * confidence_scale, 0.30)
+        else:
+            effective_frac = trade_frac
+
+        # ── Decision logic ────────────────────────────────────────────────
+        if atr_stop_triggered:
+            # ATR stop — sell entire position
+            proceeds = position * price * (1 - commission)
+            cash += proceeds
+            position = 0.0
+            entry_price = 0.0
+            action = "SELL"
+            reason = f"ATR stop triggered (price={price:.2f} < stop={entry_price - atr_stop_multiplier * atr[i]:.2f})"
+
+        elif p_up >= buy_thr and cash > 0 and not noise_blocked and in_bull_regime:
+            spend = cash * effective_frac
+            cost = spend * (1 + commission)
+            if cost > cash:
+                spend = cash / (1 + commission)
+                cost = cash
             qty = spend / price
-            cash -= spend
+            cash -= cost
+            if position == 0:
+                entry_price = price  # record entry for ATR stop
             position += qty
             action = "BUY"
-            reason = f"High confidence (p_up={p_up:.3f} >= buy_thr={buy_thr:.3f})"
+            reason = f"p_up={p_up:.3f} >= {buy_thr:.3f}"
+            if confidence_sizing:
+                reason += f" | size={effective_frac*100:.1f}%"
+            if regime_vals is not None:
+                reason += f" | regime={'bull' if in_bull_regime else 'bear'}"
 
-        elif p_up <= sell_thr and position > 0:
-            # SELL fraction of current position (de-risk)
-            sell_qty = position * trade_frac
-            cash += sell_qty * price
+        elif p_up <= sell_thr and position > 0 and not noise_blocked:
+            sell_qty = position * effective_frac
+            proceeds = sell_qty * price * (1 - commission)
+            cash += proceeds
             position -= sell_qty
+            if position < 1e-8:
+                position = 0.0
+                entry_price = 0.0
             action = "SELL"
-            reason = f"Low confidence, de-risk (p_up={p_up:.3f} <= sell_thr={sell_thr:.3f})"
+            reason = f"p_up={p_up:.3f} <= {sell_thr:.3f}"
 
         else:
-            # HOLD (most days should be HOLD)
-            if position > 0:
-                reason = f"Hold position (p_up={p_up:.3f} between thresholds)"
+            if noise_blocked:
+                reason = f"Noise gate blocked (|p-0.5|={signal_strength:.3f} < {noise_gate_min_proba-0.5:.3f})"
+            elif not in_bull_regime:
+                reason = f"Regime guard: bear market, no BUY"
+            elif position > 0:
+                reason = f"Hold (p_up={p_up:.3f})"
             else:
-                reason = f"No position (p_up={p_up:.3f} below buy_thr)"
+                reason = f"No position (p_up={p_up:.3f})"
 
         equity = cash + position * price
 
@@ -202,6 +293,8 @@ def main():
     parser.add_argument("--interval", default="1d")
     parser.add_argument("--top_pct", type=float, default=0.10, help="Top fraction for BUY (e.g., 0.10 = top 10%)")
     parser.add_argument("--sell_pct", type=float, default=0.10, help="Bottom fraction for SELL (e.g., 0.10 = bottom 10%)")
+    parser.add_argument("--use_fixed_threshold", action="store_true", help="Use fixed 0.5 threshold instead of top_pct (recommended)")
+    parser.add_argument("--commission", type=float, default=0.001, help="Transaction cost per trade as fraction (default: 0.001 = 0.1%%)")
     parser.add_argument("--start_cash", type=float, default=10_000.0)
     parser.add_argument("--trade_frac", type=float, default=0.10, help="Fraction to buy/sell each action")
     parser.add_argument("--analyze_bias", action="store_true", help="Analyze temporal bias in predictions")
@@ -234,7 +327,7 @@ def main():
     proba = model.predict_proba(X)[:, 1]
 
     # Compute thresholds
-    buy_thr, sell_thr = decide_thresholds(proba, args.top_pct, args.sell_pct)
+    buy_thr, sell_thr = decide_thresholds(proba, args.top_pct, args.sell_pct, use_fixed=args.use_fixed_threshold)
 
     # Backtest
     decisions_df, equity_curve = run_backtest(
@@ -244,6 +337,7 @@ def main():
         sell_thr=sell_thr,
         start_cash=args.start_cash,
         trade_frac=args.trade_frac,
+        commission=args.commission,
     )
 
     # Metrics

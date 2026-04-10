@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "model": "logreg",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 10000.0,
+  "end_equity": 113327.58,
+  "pnl": 103327.58,
+  "roi": 10.332758,
+  "max_drawdown": -0.447713,
+  "sharpe": 1.035957,
+  "n_trades": 1981,
+  "win_rate": 0.49142280524722504,
+  "temporal_analysis": {}
+}

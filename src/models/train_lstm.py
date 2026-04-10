@@ -211,72 +211,49 @@ def main():
 
     n_features = X_train_seq.shape[-1]
 
-    # Advanced LSTM architecture with proven improvements
-    # Based on research: deeper networks, residual connections, attention mechanisms
-    # Reference: "Attention Is All You Need" (Vaswani et al., 2017) - attention mechanism
-    # Reference: "Deep Residual Learning" (He et al., 2016) - skip connections concept
-    
+    # Compact architecture suited for ~1500 sequences
+    # Rule of thumb: params should be << training samples to avoid overfitting
+    # 256→128→64 bidirectional was ~2M params for 1500 samples — way too large
+    # This design has ~50k params, much more appropriate
     model = Sequential([
-        # First LSTM layer with more capacity
-        Bidirectional(LSTM(256, return_sequences=True, 
-                          kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
-                          recurrent_dropout=0.1), 
-                     input_shape=(args.seq_len, n_features)),
-        LayerNormalization(),  # Better than BatchNorm for sequences
-        Dropout(0.3),
-        
-        # Second LSTM layer
-        Bidirectional(LSTM(128, return_sequences=True,
-                          kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
-                          recurrent_dropout=0.1)),
+        LSTM(64, return_sequences=True,
+             kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
+             recurrent_dropout=0.1,
+             input_shape=(args.seq_len, n_features)),
         LayerNormalization(),
         Dropout(0.3),
-        
-        # Third LSTM layer (deeper = better pattern learning)
-        Bidirectional(LSTM(64, return_sequences=False,
-                          kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
-                          recurrent_dropout=0.1)),
+
+        LSTM(32, return_sequences=False,
+             kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
+             recurrent_dropout=0.1),
         LayerNormalization(),
+        Dropout(0.3),
+
+        Dense(16, activation="relu", kernel_regularizer=l1_l2(l1=0.0001, l2=0.001)),
         Dropout(0.2),
-        
-        # Dense layers with residual-inspired design
-        Dense(64, activation="relu", kernel_regularizer=l1_l2(l1=0.0001, l2=0.001)),
-        LayerNormalization(),
-        Dropout(0.2),
-        
-        Dense(32, activation="relu", kernel_regularizer=l1_l2(l1=0.0001, l2=0.001)),
-        Dropout(0.2),
-        
-        Dense(16, activation="relu"),
-        Dropout(0.1),
-        
+
         Dense(1, activation="sigmoid"),
     ])
 
-    # Use Adam with gradient clipping to prevent exploding gradients
-    # Reference: "On the difficulty of training RNNs" (Pascanu et al., 2013)
-    optimizer = Adam(learning_rate=0.0005, clipnorm=1.0)
-    
-    # Compile with class weights to handle imbalanced data
+    optimizer = Adam(learning_rate=0.001, clipnorm=1.0)
     model.compile(
-        optimizer=optimizer, 
-        loss="binary_crossentropy", 
+        optimizer=optimizer,
+        loss="binary_crossentropy",
         metrics=["accuracy", tf.keras.metrics.AUC(name='auc')]
     )
 
-    # Enhanced callbacks with more patience for deeper network
     es = EarlyStopping(
-        monitor="val_auc",  # Monitor AUC instead of loss
-        patience=20, 
-        restore_best_weights=True, 
+        monitor="val_loss",
+        patience=15,
+        restore_best_weights=True,
         verbose=1,
-        mode='max'
+        mode='min'
     )
     reduce_lr = ReduceLROnPlateau(
-        monitor="val_loss", 
-        factor=0.3,  # More aggressive reduction
-        patience=7, 
-        min_lr=1e-7, 
+        monitor="val_loss",
+        factor=0.5,
+        patience=7,
+        min_lr=1e-6,
         verbose=1
     )
     

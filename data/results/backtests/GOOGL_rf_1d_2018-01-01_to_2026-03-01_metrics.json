@@ -1,0 +1,20 @@
+{
+  "ticker": "GOOGL",
+  "model": "rf",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 9999.0,
+  "end_equity": 55404.5,
+  "pnl": 45405.5,
+  "roi": 4.541004,
+  "max_drawdown": -0.180413,
+  "sharpe": 1.396849,
+  "n_trades": 2000,
+  "win_rate": 0.46737967914438505,
+  "temporal_analysis": {}
+}

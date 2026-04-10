@@ -1,0 +1,20 @@
+{
+  "ticker": "GOOGL",
+  "model": "lstm",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 9999.0,
+  "end_equity": 28621.09,
+  "pnl": 18622.09,
+  "roi": 1.862395,
+  "max_drawdown": -0.166306,
+  "sharpe": 1.059168,
+  "n_trades": 2000,
+  "win_rate": 0.467365028203062,
+  "temporal_analysis": {}
+}

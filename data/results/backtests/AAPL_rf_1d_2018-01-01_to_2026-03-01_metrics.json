@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "model": "rf",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 9999.0,
+  "end_equity": 84303.84,
+  "pnl": 74304.84,
+  "roi": 7.431227,
+  "max_drawdown": -0.227099,
+  "sharpe": 1.706843,
+  "n_trades": 2000,
+  "win_rate": 0.456,
+  "temporal_analysis": {}
+}

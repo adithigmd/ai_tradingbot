@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "model": "rf",
+  "interval": "1d",
+  "start": "2018-01-01",
+  "end": "2026-03-01",
+  "top_pct": 0.1,
+  "sell_pct": 0.1,
+  "buy_threshold_used": 0.5,
+  "sell_threshold_used": 0.5,
+  "start_equity": 10000.0,
+  "end_equity": 534520.43,
+  "pnl": 524520.43,
+  "roi": 52.452043,
+  "max_drawdown": -0.336782,
+  "sharpe": 1.613231,
+  "n_trades": 1996,
+  "win_rate": 0.4301181102362205,
+  "temporal_analysis": {}
+}
