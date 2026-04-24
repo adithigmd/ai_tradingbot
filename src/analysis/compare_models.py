@@ -36,7 +36,7 @@ def main():
 
     df = pd.DataFrame(rows)
 
-    # Cleaner ordering
+
     cols = [
         "ticker", "model", "top_pct", "sell_pct",
         "pnl", "roi", "sharpe", "max_drawdown",

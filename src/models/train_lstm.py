@@ -19,33 +19,22 @@ from src.models.lstm_wrapper import LSTMProbaWrapper
 
 
 def make_sequences(X: np.ndarray, y: np.ndarray, seq_len: int):
-    """
-    Convert (N, F) into (N-seq_len+1, seq_len, F)
-    and align y to the end of each sequence.
-    Fixed to ensure proper temporal alignment without data leakage.
-    """
+
     if len(X) < seq_len:
         raise ValueError(f"Dataset too small: {len(X)} < seq_len={seq_len}")
     
     X_seq = []
     y_seq = []
     for i in range(seq_len - 1, len(X)):
-        # Use features from [i-seq_len+1 : i+1] to predict target at position i
         X_seq.append(X[i - seq_len + 1 : i + 1])
         y_seq.append(y[i])
     return np.array(X_seq), np.array(y_seq)
 
 
 def temporal_validation_split(total_len: int, seq_len: int, n_splits: int = 3) -> list:
-    """
-    Implement walk-forward temporal validation for LSTM sequences.
-    Accounts for sequence length requirements.
-    """
-    # Minimum data needed for one sequence
-    min_data_size = seq_len + 50  # seq_len + minimum training samples
+    min_data_size = seq_len + 50  
     
     if total_len < min_data_size * (n_splits + 1):
-        # Reduce splits if not enough data
         n_splits = max(1, (total_len // min_data_size) - 1)
     
     splits = []
@@ -65,10 +54,6 @@ def temporal_validation_split(total_len: int, seq_len: int, n_splits: int = 3) -
 
 
 def decide_by_top_pct(proba: np.ndarray, top_pct: float) -> tuple[np.ndarray, float]:
-    """
-    Predict class 1 for the top (top_pct) fraction of probabilities.
-    Returns (preds, threshold_used).
-    """
     top_pct = float(top_pct)
     if not (0.0 < top_pct < 1.0):
         raise ValueError("--top_pct must be between 0 and 1 (e.g., 0.10 for top 10%).")
@@ -84,7 +69,7 @@ def main():
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--interval", default="1d")
-    parser.add_argument("--seq_len", type=int, default=40, help="Sequence length (default: 40, longer = more context)")
+    parser.add_argument("--seq_len", type=int, default=40, help="Sequence length (default: 40)")
     parser.add_argument("--epochs", type=int, default=150, help="Max epochs (default: 150, early stopping will kick in)")
     parser.add_argument("--batch_size", type=int, default=32, help="Batch size (default: 32, smaller = more updates)")
     parser.add_argument("--top_pct", type=float, default=0.10, help="Top fraction to label as class 1")
@@ -120,20 +105,18 @@ def main():
             X_val_raw = X[val_start:val_end]
             y_val_raw = y[val_start:val_end]
             
-            # Scale features
             fold_scaler = StandardScaler()
             X_train_scaled = fold_scaler.fit_transform(X_train_raw)
             X_val_scaled = fold_scaler.transform(X_val_raw)
             
-            # Make sequences
+
             X_train_seq, y_train_seq = make_sequences(X_train_scaled, y_train_raw, args.seq_len)
             X_val_seq, y_val_seq = make_sequences(X_val_scaled, y_val_raw, args.seq_len)
             
-            if len(X_train_seq) < 50:  # Skip if too little training data
+            if len(X_train_seq) < 50:  
                 print(f"  Skipping fold {i+1}: insufficient training sequences ({len(X_train_seq)})")
                 continue
             
-            # Build and train model with improved architecture
             n_features = X_train_seq.shape[-1]
             fold_model = Sequential([
                 Bidirectional(LSTM(64, return_sequences=True), input_shape=(args.seq_len, n_features)),
@@ -179,8 +162,7 @@ def main():
             
             print(f"  Acc={val_acc:.3f}, F1={val_f1:.3f}, True+={true_pos_rate:.3f}, Pred+={pred_pos_rate:.3f}")
 
-    # Improved data split: 75% train, 12.5% val, 12.5% test
-    # More training data = better learning
+    # Data split: 75% train, 12.5% val, 12.5% test
     train_split = int(len(df) * 0.75)
     val_split = int(len(df) * 0.875)
     
@@ -192,7 +174,6 @@ def main():
     y_test_raw = y[val_split:]
 
     # Scale features using RobustScaler (better for financial data with outliers)
-    # Reference: Financial data often has outliers, RobustScaler handles them better
     from sklearn.preprocessing import RobustScaler
     scaler = RobustScaler()
     X_train_scaled = scaler.fit_transform(X_train_raw)
@@ -211,10 +192,7 @@ def main():
 
     n_features = X_train_seq.shape[-1]
 
-    # Compact architecture suited for ~1500 sequences
-    # Rule of thumb: params should be << training samples to avoid overfitting
-    # 256→128→64 bidirectional was ~2M params for 1500 samples — way too large
-    # This design has ~50k params, much more appropriate
+
     model = Sequential([
         LSTM(64, return_sequences=True,
              kernel_regularizer=l1_l2(l1=0.0001, l2=0.001),
@@ -258,7 +236,6 @@ def main():
     )
     
     # Calculate class weights to handle imbalanced data
-    # This helps the model learn minority class better
     class_weight = {
         0: 1.0,
         1: len(y_train_seq[y_train_seq == 0]) / len(y_train_seq[y_train_seq == 1])
@@ -273,7 +250,7 @@ def main():
         epochs=args.epochs,
         batch_size=args.batch_size,
         callbacks=[es, reduce_lr],
-        class_weight=class_weight,  # Apply class weights
+        class_weight=class_weight,  
         verbose=1
     )
 
@@ -302,7 +279,7 @@ def main():
     keras_path = RESULTS_MODELS / f"{args.ticker}_lstm_{args.interval}_{args.start}_to_{args.end}.keras"
     model.save(keras_path)
 
-    # Save training history for dashboard visualization
+    # Save training history for dashboard visualisation
     history_path = RESULTS_MODELS / f"{args.ticker}_lstm_{args.interval}_{args.start}_to_{args.end}_history.json"
     import json
     history_dict = {
@@ -314,7 +291,7 @@ def main():
     with open(history_path, 'w') as f:
         json.dump(history_dict, f, indent=2)
 
-    # Save wrapper bundle as joblib so backtester can load it like others
+    # Save wrapper bundle as joblib 
     wrapper = LSTMProbaWrapper(
         model_path=str(keras_path),
         scaler=scaler,

@@ -1,10 +1,4 @@
-﻿"""
-Train LSTM models with multiple lookback windows (seq_len) for comparison.
-Saves each model with seq_len in the filename so the dashboard can load all.
-
-Usage:
-    python -m src.models.train_lstm_lookback --ticker AAPL --start 2018-01-01 --end 2026-03-01
-"""
+﻿
 import argparse
 import json
 import joblib

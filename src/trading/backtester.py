@@ -9,12 +9,7 @@ from src.features.build_features import FEATURE_COLS
 
 
 def decide_thresholds(proba: np.ndarray, top_pct: float, sell_pct: float, use_fixed: bool = False):
-    """
-    top_pct: fraction for BUY signals (top tail)
-    sell_pct: fraction for SELL signals (bottom tail)
-    use_fixed: if True, use fixed 0.5 buy threshold and 0.5 sell threshold (standard)
-    Returns: (buy_thr, sell_thr)
-    """
+
     if use_fixed:
         return 0.5, 0.5
     s = pd.Series(proba)
@@ -41,9 +36,7 @@ def compute_sharpe(returns: pd.Series, periods_per_year: int = 252) -> float:
 
 
 def analyze_temporal_bias(decisions_df: pd.DataFrame, proba: np.ndarray) -> dict:
-    """
-    Analyze if there's temporal bias in predictions (e.g., more sells in recent years).
-    """
+
     if 'Time' not in decisions_df.columns:
         return {}
     
@@ -76,7 +69,7 @@ def analyze_temporal_bias(decisions_df: pd.DataFrame, proba: np.ndarray) -> dict
             'avg_proba': float(avg_proba)
         })
     
-    # Check for recent bias (last 2 years vs first 2 years)
+    # Check for recent bias 
     if len(yearly_stats) >= 4:
         recent_years = yearly_stats[-2:]  # Last 2 years
         early_years = yearly_stats[:2]    # First 2 years
@@ -118,8 +111,7 @@ def analyze_temporal_bias(decisions_df: pd.DataFrame, proba: np.ndarray) -> dict
 
 
 def compute_atr(df: pd.DataFrame, period: int = 14) -> np.ndarray:
-    """Average True Range — measures volatility per bar."""
-    high = df["close"].values  # fallback if no high/low
+    high = df["close"].values  
     low  = df["close"].values
     close = df["close"].values
 
@@ -147,24 +139,22 @@ def run_backtest(
     start_cash: float = 10_000.0,
     trade_frac: float = 0.10,
     commission: float = 0.001,
-    # ── Experimental filters ──────────────────────────────────────────────
-    atr_stop_multiplier: float = 0.0,   # 0 = disabled. e.g. 2.0 = exit if price drops 2×ATR from entry
-    noise_gate_min_proba: float = 0.0,  # 0 = disabled. e.g. 0.55 = only trade when |p - 0.5| > 0.05
-    regime_col: str = "",               # "" = disabled. e.g. "trend_regime" = only BUY in bull regime
-    confidence_sizing: bool = False,    # scale trade_frac by signal confidence
+    # Experimental filters 
+    atr_stop_multiplier: float = 0.0,  
+    noise_gate_min_proba: float = 0.0,  
+    regime_col: str = "",               
+    confidence_sizing: bool = False,  
 ):
-    # Reset index to ensure positional access works
     df = df.reset_index(drop=True)
     
     cash = float(start_cash)
     position = 0.0  # shares
     decisions = []
-    entry_price = 0.0   # for ATR stop tracking
+    entry_price = 0.0   
 
-    # Pre-compute ATR if stop is enabled
+
     atr = compute_atr(df) if atr_stop_multiplier > 0 else np.zeros(len(df))
 
-    # Pre-fetch regime column if enabled
     regime_vals = df[regime_col].values if regime_col and regime_col in df.columns else None
 
     for i in range(len(df)):
@@ -175,18 +165,18 @@ def run_backtest(
         action = "HOLD"
         reason = ""
 
-        # ── Filter 1: Noise Gate ──────────────────────────────────────────
+        #  Filter 1: Noise Gate
         # Only act when model confidence is meaningfully above 0.5
         signal_strength = abs(p_up - 0.5)
         noise_blocked = noise_gate_min_proba > 0 and signal_strength < (noise_gate_min_proba - 0.5)
 
-        # ── Filter 2: Regime Guard ────────────────────────────────────────
-        # Only BUY when market is in a bull regime (regime_col == 1)
+        #  Filter 2: Regime Guard
+        # Only BUY when market is in a bull regime 
         in_bull_regime = True
         if regime_vals is not None:
             in_bull_regime = bool(regime_vals[i] == 1)
 
-        # ── Filter 3: ATR Stop ────────────────────────────────────────────
+        #  Filter 3: ATR Stop
         # Force SELL if price drops more than N×ATR below entry
         atr_stop_triggered = False
         if atr_stop_multiplier > 0 and position > 0 and entry_price > 0:
@@ -194,15 +184,14 @@ def run_backtest(
             if price < stop_level:
                 atr_stop_triggered = True
 
-        # ── Filter 4: Confidence-based position sizing ────────────────────
+        #  Filter 4: Confidence-based position sizing
         if confidence_sizing:
-            # Scale between 50% and 150% of base trade_frac based on confidence
-            confidence_scale = 0.5 + signal_strength * 2.0  # 0.5–1.5×
+            confidence_scale = 0.5 + signal_strength * 2.0 
             effective_frac = min(trade_frac * confidence_scale, 0.30)
         else:
             effective_frac = trade_frac
 
-        # ── Decision logic ────────────────────────────────────────────────
+        # Decision logic 
         if atr_stop_triggered:
             # ATR stop — sell entire position
             proceeds = position * price * (1 - commission)
@@ -221,7 +210,7 @@ def run_backtest(
             qty = spend / price
             cash -= cost
             if position == 0:
-                entry_price = price  # record entry for ATR stop
+                entry_price = price  
             position += qty
             action = "BUY"
             reason = f"p_up={p_up:.3f} >= {buy_thr:.3f}"

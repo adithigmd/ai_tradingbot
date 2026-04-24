@@ -20,10 +20,7 @@ def load_features(ticker: str, start: str, end: str, interval: str) -> pd.DataFr
 
 
 def decide_by_top_pct(proba: np.ndarray, top_pct: float) -> tuple[np.ndarray, float]:
-    """
-    Predict class 1 for the top (top_pct) fraction of probabilities.
-    Returns (preds, threshold_used).
-    """
+
     top_pct = float(top_pct)
     if not (0.0 < top_pct < 1.0):
         raise ValueError("--top_pct must be between 0 and 1 (e.g., 0.10 for top 10%).")
@@ -34,16 +31,13 @@ def decide_by_top_pct(proba: np.ndarray, top_pct: float) -> tuple[np.ndarray, fl
 
 
 def temporal_validation_split(df: pd.DataFrame, n_splits: int = 5) -> list:
-    """
-    Implement walk-forward temporal validation to avoid future bias.
-    Returns list of (train_idx, val_idx) tuples for each split.
-    """
+
     total_len = len(df)
     min_train_size = total_len // (n_splits + 1)  # Ensure enough data for training
     
     splits = []
     for i in range(n_splits):
-        # Expanding window: train on increasingly more data
+        
         train_end = min_train_size + (i * min_train_size)
         val_start = train_end
         val_end = min(train_end + min_train_size, total_len)
@@ -59,16 +53,13 @@ def temporal_validation_split(df: pd.DataFrame, n_splits: int = 5) -> list:
 
 
 def evaluate_temporal_splits(model, X: np.ndarray, y: np.ndarray, splits: list, top_pct: float):
-    """
-    Evaluate model performance across temporal splits to detect regime changes.
-    """
+
     results = []
     
     for i, (train_idx, val_idx) in enumerate(splits):
         X_train_fold, X_val_fold = X[train_idx], X[val_idx]
         y_train_fold, y_val_fold = y[train_idx], y[val_idx]
         
-        # Clone and fit model for this fold
         fold_model = Pipeline([
             ("scaler", StandardScaler()),
             ("clf", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=42))
@@ -156,8 +147,8 @@ def main():
                 print("⚠️  WARNING: Significant performance degradation in recent periods detected!")
                 print("   This suggests market regime change or model degradation.")
 
-    # Final model training with improved split
-    # Use 70% for training, 15% for validation, 15% for final test
+  
+    # 70% train, 15% val, 15% test
     train_split = int(len(df) * 0.70)
     val_split = int(len(df) * 0.85)
     
@@ -169,9 +160,9 @@ def main():
         ("scaler", StandardScaler()),
         ("clf", LogisticRegression(
             max_iter=2000, 
-            class_weight="balanced",  # Handle class imbalance
+            class_weight="balanced",  # Class imbalance
             C=1.0,  # L2 regularization
-            random_state=42  # Reproducibility
+            random_state=42  
         ))
     ])
 

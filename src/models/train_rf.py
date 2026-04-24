@@ -18,10 +18,7 @@ def load_features(ticker: str, start: str, end: str, interval: str) -> pd.DataFr
 
 
 def decide_by_top_pct(proba: np.ndarray, top_pct: float) -> tuple[np.ndarray, float]:
-    """
-    Predict class 1 for the top (top_pct) fraction of probabilities.
-    Returns (preds, threshold_used).
-    """
+
     top_pct = float(top_pct)
     if not (0.0 < top_pct < 1.0):
         raise ValueError("--top_pct must be between 0 and 1 (e.g., 0.10 for top 10%).")
@@ -32,10 +29,7 @@ def decide_by_top_pct(proba: np.ndarray, top_pct: float) -> tuple[np.ndarray, fl
 
 
 def temporal_validation_split(df: pd.DataFrame, n_splits: int = 5) -> list:
-    """
-    Implement walk-forward temporal validation to avoid future bias.
-    Returns list of (train_idx, val_idx) tuples for each split.
-    """
+  
     total_len = len(df)
     min_train_size = total_len // (n_splits + 1)  
     
@@ -57,9 +51,7 @@ def temporal_validation_split(df: pd.DataFrame, n_splits: int = 5) -> list:
 
 
 def evaluate_temporal_splits(X: np.ndarray, y: np.ndarray, splits: list, top_pct: float, rf_params: dict):
-    """
-    Evaluate model performance across temporal splits to detect regime changes.
-    """
+
     results = []
     
     for i, (train_idx, val_idx) in enumerate(splits):
@@ -136,13 +128,13 @@ def main():
         'n_estimators': args.n_estimators,
         'max_depth': args.max_depth,
         'min_samples_leaf': args.min_samples_leaf,
-        'min_samples_split': 5,  # Prevent overfitting
-        'max_features': 'sqrt',  # Reduce feature correlation
+        'min_samples_split': 5,  
+        'max_features': 'sqrt',  
         'random_state': 42,
         'n_jobs': -1,
         'class_weight': 'balanced_subsample',  # Handle class imbalance
         'bootstrap': True,
-        'oob_score': True  # Out-of-bag scoring
+        'oob_score': True  # Out-of-bag 
     }
 
     # Temporal validation 
@@ -169,8 +161,8 @@ def main():
                 print("⚠️  WARNING: Significant performance degradation in recent periods detected!")
                 print("   This suggests market regime change or model degradation.")
 
-    # Final model training with improved split
-    # Use 70% for training, 15% for validation, 15% for final test
+
+    # Use 70% for training, 15% for validation, 15% for testing
     train_split = int(len(df) * 0.70)
     val_split = int(len(df) * 0.85)
     

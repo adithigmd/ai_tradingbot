@@ -15,7 +15,6 @@ MODELS_DIR = Path("data/results/models")
 
 
 def load_processed_features(ticker: str, start: str, end: str, interval: str):
-    """Load processed features data for technical indicator visualization"""
     
     path = PROCESSED_DATA_DIR / f"{ticker}_features_{interval}_{start}_to_{end}.csv"
     if path.exists():
@@ -61,7 +60,6 @@ def load_processed_features(ticker: str, start: str, end: str, interval: str):
 
 
 def load_model_bundle(ticker: str, model: str, start: str, end: str, interval: str):
-    """Load model bundle for accessing model-specific data"""
     import joblib
     import sys
     from pathlib import Path
@@ -92,8 +90,6 @@ def load_model_bundle(ticker: str, model: str, start: str, end: str, interval: s
 
 
 def load_raw_price_data(ticker: str, start: str, end: str, interval: str):
-    """Load raw price data for charting"""
-   
     path = RAW_DATA_DIR / f"{ticker}_{interval}_{start}_to_{end}.csv"
     if path.exists():
         df = pd.read_csv(path)
@@ -116,7 +112,6 @@ def load_raw_price_data(ticker: str, start: str, end: str, interval: str):
 
 
 def create_price_chart_with_signals(ticker: str, decisions_df: pd.DataFrame, raw_data: pd.DataFrame):
-    """Create interactive price chart with buy/sell signals"""
     if raw_data is None or decisions_df is None:
         return None
     
@@ -184,7 +179,6 @@ def create_price_chart_with_signals(ticker: str, decisions_df: pd.DataFrame, raw
 
 
 def create_strategy_vs_buyhold_chart(equity_df: pd.DataFrame, raw_data: pd.DataFrame, ticker: str, initial_capital=10000):
-    """Create strategy performance vs buy & hold comparison"""
     if equity_df is None or raw_data is None:
         return None
     
@@ -239,7 +233,6 @@ def create_strategy_vs_buyhold_chart(equity_df: pd.DataFrame, raw_data: pd.DataF
 
 
 def create_prediction_confidence_chart(decisions_df: pd.DataFrame):
-    """Create histogram of prediction confidence distribution"""
     if decisions_df is None:
         return None
     
@@ -272,7 +265,6 @@ def create_prediction_confidence_chart(decisions_df: pd.DataFrame):
 
 
 def create_monthly_returns_heatmap(equity_df: pd.DataFrame, decisions_df: pd.DataFrame):
-    """Create monthly returns heatmap"""
     if equity_df is None or decisions_df is None:
         return None
     
@@ -319,7 +311,6 @@ def create_monthly_returns_heatmap(equity_df: pd.DataFrame, decisions_df: pd.Dat
 
 
 def create_drawdown_chart(equity_df: pd.DataFrame):
-    """Create drawdown chart"""
     if equity_df is None:
         return None
     
@@ -353,7 +344,6 @@ def create_drawdown_chart(equity_df: pd.DataFrame):
 
 
 def load_backtest_files(prefix: str):
-    """Load backtest files — exact match only. No fuzzy fallback."""
     decisions_path = BACKTEST_DIR / f"{prefix}_decisions.csv"
     equity_path    = BACKTEST_DIR / f"{prefix}_equity.csv"
     metrics_path   = BACKTEST_DIR / f"{prefix}_metrics.json"
@@ -366,7 +356,6 @@ def load_backtest_files(prefix: str):
 
 
 def create_candlestick_chart(ticker: str, raw_data: pd.DataFrame, features_data: pd.DataFrame = None):
-    """Create candlestick chart with essential technical indicators"""
     if raw_data is None:
         return None
     
@@ -380,7 +369,7 @@ def create_candlestick_chart(ticker: str, raw_data: pd.DataFrame, features_data:
     close_col = f'close_{ticker_suffix}' if f'close_{ticker_suffix}' in raw_data.columns else 'close'
     volume_col = f'volume_{ticker_suffix}' if f'volume_{ticker_suffix}' in raw_data.columns else 'volume'
     
-    # Verify all required columns exist
+
     required_cols = [open_col, high_col, low_col, close_col, volume_col]
     missing_cols = [col for col in required_cols if col not in raw_data.columns]
     if missing_cols:
@@ -394,7 +383,7 @@ def create_candlestick_chart(ticker: str, raw_data: pd.DataFrame, features_data:
     elif 'timestamp' in raw_data.columns:
         x_col = 'timestamp'
     else:
-        x_col = raw_data.columns[0]  # Use first column as fallback
+        x_col = raw_data.columns[0]  
     
     
     raw_data[x_col] = pd.to_datetime(raw_data[x_col])
@@ -489,7 +478,6 @@ def create_candlestick_chart(ticker: str, raw_data: pd.DataFrame, features_data:
 
 
 def create_lstm_prediction_chart(decisions_df: pd.DataFrame, raw_data: pd.DataFrame, ticker: str):
-    """Create actual vs predicted price chart for LSTM"""
     if decisions_df is None or raw_data is None:
         return None
     
@@ -513,7 +501,7 @@ def create_lstm_prediction_chart(decisions_df: pd.DataFrame, raw_data: pd.DataFr
         line=dict(color='blue', width=2)
     ))
     
-    # Add prediction confidence as a separate trace
+    # Add prediction confidence 
     fig.add_trace(go.Scatter(
         x=decisions_df['Time'],
         y=predictions * actual_prices.max(),  
@@ -540,7 +528,7 @@ def create_lstm_prediction_chart(decisions_df: pd.DataFrame, raw_data: pd.DataFr
 
 
 def create_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, model_name: str):
-    """Create confusion matrix heatmap"""
+    
     from sklearn.metrics import confusion_matrix
     
     cm = confusion_matrix(y_true, y_pred)
@@ -571,7 +559,7 @@ def create_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, model_name: 
 
 
 def create_feature_importance_chart(model_bundle: dict, feature_cols: list):
-    """Create feature importance bar chart for Random Forest"""
+   
     if model_bundle is None or 'model' not in model_bundle:
         return None
     
@@ -608,14 +596,14 @@ def create_feature_importance_chart(model_bundle: dict, feature_cols: list):
 
 
 def create_residual_plot(decisions_df: pd.DataFrame):
-    """Create residual plot for LSTM predictions"""
+    
     if decisions_df is None:
         return None
     
     # Calculate residuals 
     predictions = decisions_df['Prediction'].astype(float).values
     
-    # Residuals: difference between prediction and neutral
+    # Difference between prediction and neutral
     residuals = predictions - 0.5
     
     fig = go.Figure()
@@ -649,7 +637,6 @@ def create_residual_plot(decisions_df: pd.DataFrame):
 
 
 def create_model_confidence_gauges(decisions_df: pd.DataFrame, model_bundles: dict):
-    """Create confidence gauges for all three models"""
     if decisions_df is None or decisions_df.empty:
         return None
     
@@ -690,7 +677,6 @@ def create_model_confidence_gauges(decisions_df: pd.DataFrame, model_bundles: di
 
 
 def create_lstm_training_history(ticker: str, start: str, end: str, interval: str):
-    """Load and visualize LSTM training history"""
     history_path = MODELS_DIR / f"{ticker}_lstm_{interval}_{start}_to_{end}_history.json"
     
     if not history_path.exists():
@@ -753,11 +739,7 @@ st.set_page_config(page_title="AI Trading System Dashboard", layout="wide", init
 
 # Reusable pipeline runner
 def run_pipeline(ticker, model_key, interval, start, end, extra_steps=None):
-    """
-    Runs: fetch → features → train model → backtest.
-    extra_steps: list of (label, cmd_list) appended after backtest.
-    Shows progress bar + log inline. Returns True on success.
-    """
+
     import subprocess, sys, time
     python = sys.executable
 
@@ -910,7 +892,7 @@ interval  = interval_a
 start     = start_a
 end       = end_a
 
-# Run pipeline if triggered by Run button
+# Run pipeline
 if st.session_state.get("pipeline_needed"):
     st.session_state.pipeline_needed = False
     st.info(f"🚀 Running pipeline for **{ticker} / {model_key.upper()} / {interval}** ({start} → {end})")
@@ -954,7 +936,7 @@ if metrics is None:
 def _show_metrics_row(label, config_html, m_roi, m_sharpe, m_dd, m_trades, m_winrate,
                       b_roi=None, b_sharpe=None, b_dd=None, b_trades=None, b_winrate=None,
                       color="#1f77b4", bg="#f0f4ff"):
-    """Render a config banner + 5 metric cards. Optional baseline for delta comparison."""
+   
     st.markdown(
         f'<div style="background:{bg};border-left:4px solid {color};padding:0.5rem 1rem;'
         f'border-radius:6px;margin-bottom:0.6rem;font-size:0.88rem;">{config_html}</div>',
@@ -1218,7 +1200,7 @@ with tab3:
         else:
             st.info("Load a model and feature data first.")
     
-    # Feature Importance (Random Forest only)
+    # Feature Importance for Random Forest
     if model_key == 'rf':
         st.subheader("📊 Feature Importance Analysis")
         
@@ -1319,7 +1301,7 @@ with tab5:
         ens_commission = st.slider("Commission (%)", 0.0, 0.5, 0.1, 0.05, key="ens_comm") / 100.0
 
         st.markdown("---")
-        st.markdown("**🧪 Experimental Filters** *(same as Experimental Lab)*")
+        st.markdown("**🧪 Experimental Filters**")
         ec1, ec2 = st.columns(2)
         with ec1:
             ens_buy_thr    = st.slider("BUY threshold",  0.40, 0.80, 0.50, 0.01, key="ens_buy_thr")
@@ -1486,7 +1468,7 @@ with tab5:
     line_styles = {"rf": "solid", "lstm": "dot", "logreg": "dash", "ensemble": "solid"}
     widths = {"rf": 1.5, "lstm": 1.5, "logreg": 1.5, "ensemble": 3}
 
-    # ── Metrics cards ─────────────────────────────────────────────────────────
+    # Metrics cards 
     st.subheader("📊 Individual vs Ensemble Performance")
     cols = st.columns(len(results))
     for col, (name, r) in zip(cols, results.items()):
@@ -1632,7 +1614,7 @@ with tab6:
         buy_thr, sell_thr, trade_frac, commission,
         atr_mult, noise_gate, use_regime, confidence_sizing,
     ):
-        """Cached experiment runner — only reruns when inputs change."""
+     
         import joblib
 
         feat_df = load_processed_features(exp_ticker, exp_start, exp_end, exp_interval)
@@ -1744,13 +1726,13 @@ with tab6:
         st.rerun()
 
     with col_right:
-        # Baseline (no filters)
+        # Baseline
         baseline, err_b = run_experiment(
             exp_ticker, exp_model, exp_interval, exp_start, exp_end,
             0.50, 0.50, 0.10, exp_commission,
             0.0, 0.50, False, False,
         )
-        # Experiment (with filters)
+        # Experiment 
         experiment, err_e = run_experiment(
             exp_ticker, exp_model, exp_interval, exp_start, exp_end,
             exp_buy_thr, exp_sell_thr, exp_trade_frac, exp_commission,
@@ -1809,7 +1791,7 @@ with tab6:
             base_val = baseline[key]
             exp_val  = experiment[key]
             delta_val = exp_val - base_val
-            # For drawdown, negative delta is good
+        
             if key == "max_drawdown":
                 delta_color = "normal" if delta_val > 0 else "inverse"
             else:
@@ -1896,32 +1878,25 @@ with tab6:
         with st.expander("Click to expand explanations", expanded=False):
             st.markdown("""
 **1. Trading Thresholds**
-- BUY threshold: model must predict p_up ≥ this value to trigger a buy. Higher = more selective, fewer trades, higher precision.
+- BUY threshold: model must predict p_up ≥ this value to trigger a buy. Higher = more selective entries.
 - SELL threshold: model must predict p_up ≤ this value to trigger a sell. Lower = more selective exits.
 - Widening the gap between BUY and SELL creates a larger HOLD zone — the model only acts on strong signals.
 
 **2. Volatility-Adjusted Exit (ATR Stop)**
 - ATR (Average True Range) measures how much the price typically moves per day.
 - If price drops more than N × ATR below your entry price, the position is automatically closed.
-- Higher multiplier = wider stop = fewer premature exits but larger potential losses.
-- Example: ATR=2.0 on AAPL with ATR=$3 → stop at $6 below entry.
 
 **3. Noise Gate (Efficiency Filter)**
-- The model outputs probabilities between 0 and 1. Values near 0.5 mean "I'm not sure."
-- The noise gate ignores signals where |p - 0.5| is too small — only acts on confident predictions.
-- Example: gate=0.55 means only trade when p_up > 0.55 (BUY) or p_up < 0.45 (SELL).
+- The noise gate ignores signals where |p - 0.5| is too small — it only acts on confident predictions.
 - Effect: fewer trades, higher win rate, but may miss some profitable moves.
 
 **4. Regime Guard (Trend Filter)**
-- Uses the 200-day moving average as a bull/bear regime indicator.
-- When price is below the 200-day MA (bear regime), BUY signals are suppressed.
-- Prevents buying into downtrends — one of the most effective risk filters in practice.
+- Prevents buying into downtrends
 - Effect: significantly reduces drawdown during bear markets at the cost of some bull market gains.
 
 **5. Confidence-Based Position Sizing**
 - Instead of always trading 10% of cash, scales the trade size by signal strength.
-- Strong signal (p=0.70) → larger position. Weak signal (p=0.52) → smaller position.
-- Range: 50% to 150% of base trade size.
+- Strong signal (p=0.70) = larger position. Weak signal (p=0.52) = smaller position.
 - Effect: improves risk-adjusted returns by concentrating capital on high-conviction trades.
             """)
 
@@ -2115,7 +2090,7 @@ with tab7:
 
     colors_lb = {20: "#2196F3", 40: "#FF9800", 60: "#4CAF50"}
 
-    # ── Model quality metrics ─────────────────────────────────────────────────
+    # Model quality metrics 
     st.subheader("🎯 Model Quality (Test Set)")
     q_cols = st.columns(len(available))
     for col, (seq_len, r) in zip(q_cols, available.items()):

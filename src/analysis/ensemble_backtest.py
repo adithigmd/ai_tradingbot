@@ -1,7 +1,4 @@
-"""
-Ensemble backtest: combines RF + LSTM + LogReg predictions
-and runs a walk-forward out-of-sample test.
-"""
+""" Used for Jupyter Notebook """
 import argparse
 import json
 import joblib
@@ -27,7 +24,7 @@ def load_model(ticker, model_name, start, end, interval="1d"):
 
 
 def ensemble_proba(models_probas: dict, weights: dict) -> np.ndarray:
-    """Weighted average of model probabilities."""
+
     total_weight = 0.0
     combined = None
     for name, proba in models_probas.items():
@@ -38,11 +35,7 @@ def ensemble_proba(models_probas: dict, weights: dict) -> np.ndarray:
 
 
 def walk_forward_test(ticker, start_train, cutoff, end, interval, weights, commission):
-    """
-    Out-of-sample walk-forward:
-      Train: start_train → cutoff
-      Test:  cutoff → end  (never seen during training)
-    """
+
     print(f"\n{'='*60}")
     print(f"  Walk-Forward Out-of-Sample Test")
     print(f"  Train: {start_train} → {cutoff}")
@@ -59,7 +52,7 @@ def walk_forward_test(ticker, start_train, cutoff, end, interval, weights, commi
         df['timestamp'] = pd.to_datetime(df['timestamp'])
         test_mask = df['timestamp'] >= cutoff
     else:
-        # Fallback: use 70% as cutoff
+        
         test_mask = pd.Series([False] * int(len(df) * 0.7) + [True] * (len(df) - int(len(df) * 0.7)))
 
     df_test = df[test_mask].reset_index(drop=True)

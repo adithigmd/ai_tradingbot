@@ -8,7 +8,7 @@ def fetch_to_csv(ticker: str, start: str, end: str, interval: str = "1d") -> str
     df = yf.download(
         ticker,
         start=start,
-        end=end,              # end is usually exclusive
+        end=end,             
         interval=interval,
         auto_adjust=False,
         progress=False
@@ -20,10 +20,10 @@ def fetch_to_csv(ticker: str, start: str, end: str, interval: str = "1d") -> str
             f"Check ticker/date range or internet access."
         )
 
-    # Reset index so Date becomes a column
+ 
     df = df.reset_index()
 
-    # 🔧 FIX: Flatten MultiIndex columns from yfinance if present
+
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = [
             "_".join([str(x) for x in col if x]).strip()

@@ -112,7 +112,7 @@ def build_features(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
     df["ma_20"] = ma_20
     df["ma_50"] = ma_50
 
-    # MA ratios — capture trend direction without price-level bias
+    # MA ratios 
     df["ma_ratio_10_50"] = ma_10 / ma_50          
     df["ma_ratio_20_50"] = ma_20 / ma_50
     df["price_vs_ma20"]  = df["close"] / ma_20   
@@ -136,7 +136,7 @@ def build_features(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
     df["bb_upper"] = bb_upper
     df["bb_lower"] = bb_lower
     df["bb_width"] = bb_width
-    df["bb_position"] = (df["close"] - bb_lower) / (bb_upper - bb_lower + 1e-9)  # 0=at lower, 1=at upper
+    df["bb_position"] = (df["close"] - bb_lower) / (bb_upper - bb_lower + 1e-9) 
 
     # Volume signals
     if "volume" in df.columns:
@@ -150,7 +150,7 @@ def build_features(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
     df["momentum_5"]  = (df["close"] - df["close"].shift(5))  / (df["close"].shift(5)  + 1e-9)
     df["momentum_10"] = (df["close"] - df["close"].shift(10)) / (df["close"].shift(10) + 1e-9)
 
-    # High-low range as fraction of close (intraday volatility)
+    # intraday volatility
     if "high" in df.columns and "low" in df.columns:
         df["hl_range"] = (df["high"] - df["low"]) / (df["close"] + 1e-9)
     else:

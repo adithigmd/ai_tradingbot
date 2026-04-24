@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Simple script to run the Streamlit dashboard
-Ensures it runs from the project root directory
-"""
+
 
 import subprocess
 import sys
@@ -10,7 +7,7 @@ import os
 from pathlib import Path
 
 def main():
-    """Run the Streamlit dashboard"""
+   
     
     script_dir = Path(__file__).parent
     project_root = script_dir.parent.parent

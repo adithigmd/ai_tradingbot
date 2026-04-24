@@ -9,12 +9,12 @@
   "buy_threshold_used": 0.5,
   "sell_threshold_used": 0.5,
   "start_equity": 10000.0,
-  "end_equity": 65296.3,
-  "pnl": 55296.3,
-  "roi": 5.52963,
-  "max_drawdown": -0.234304,
-  "sharpe": 1.298624,
+  "end_equity": 75403.83,
+  "pnl": 65403.83,
+  "roi": 6.540383,
+  "max_drawdown": -0.226615,
+  "sharpe": 1.371853,
   "n_trades": 1999,
-  "win_rate": 0.5,
+  "win_rate": 0.49039881831610044,
   "temporal_analysis": {}
 }

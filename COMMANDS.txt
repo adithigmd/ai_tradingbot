@@ -1,61 +1,38 @@
-=================================================================
-AI TRADING BOT - COMMAND REFERENCE
-=================================================================
 
-STEP 1: REBUILD FEATURES (with 16 new technical indicators)
------------------------------------------------------------------
-python -m src.features.build_features --ticker AAPL --start 2018-01-01 --end 2026-01-18
+AI TRADING BOT - COMMAND LIST
+
+TO RUN DASHBOARD: 
+.\venv\Scripts\python.exe -m streamlit run src/dashboard/app.py
+
+STEP 1: REBUILD FEATURES
+
+.\venv\Scripts\python.exe -m src.features.build_features --ticker AAPL --start 2018-01-01 --end 2026-03-01 --interval 1d
+.\venv\Scripts\python.exe -m src.features.build_features --ticker GOOGL --start 2018-01-01 --end 2026-03-01 --interval 1d
+.\venv\Scripts\python.exe -m src.features.build_features --ticker TSLA --start 2018-01-01 --end 2026-03-01 --interval 1d
 
 
-STEP 2: TRAIN MODELS SEPARATELY
------------------------------------------------------------------
-# LSTM (improved: bidirectional, batch norm, 30-day sequences)
-python -m src.models.train_lstm --ticker AAPL --start 2018-01-01 --end 2026-01-18 --seq_len 30 --epochs 100
-
+STEP 2: TRAIN MODELS (Change Ticker as desired)
+# LSTM 
 # Random Forest
-python -m src.models.train_rf --ticker AAPL --start 2018-01-01 --end 2026-01-18
+.\venv\Scripts\python.exe -m src.models.train_rf --ticker GOOGL --start 2018-01-01 --end 2026-03-01
+# LSTM 
+.\venv\Scripts\python.exe -m src.models.train_lstm --ticker GOOGL --start 2018-01-01 --end 2026-03-01
+# Logistic Regression
+.\venv\Scripts\python.exe -m src.models.train_logreg --ticker GOOGL --start 2018-01-01 --end 2026-03-01
+# LSTM Lookback 
+.\venv\Scripts\python.exe -m src.models.train_lstm_lookback --ticker TSLA --start 2018-01-01 --end 2026-03-01
 
 # Logistic Regression
-python -m src.models.train_logreg --ticker AAPL --start 2018-01-01 --end 2026-01-18
 
 
 STEP 3: RUN BACKTESTS
------------------------------------------------------------------
-python -m src.trading.backtester --ticker AAPL --model lstm --start 2018-01-01 --end 2026-01-18
-python -m src.trading.backtester --ticker AAPL --model rf --start 2018-01-01 --end 2026-01-18
-python -m src.trading.backtester --ticker AAPL --model logreg --start 2018-01-01 --end 2026-01-18
+.\venv\Scripts\python.exe -m src.trading.backtester --ticker GOOGL --model rf --start 2018-01-01 --end 2026-03-01
+.\venv\Scripts\python.exe -m src.trading.backtester --ticker GOOGL --model lstm --start 2018-01-01 --end 2026-03-01
+.\venv\Scripts\python.exe -m src.trading.backtester --ticker GOOGL --model logreg --start 2018-01-01 --end 2026-03-01
 
 
-STEP 4: GENERATE MODEL COMPARISON
------------------------------------------------------------------
-python -m src.analysis.compare_models --ticker AAPL --start 2018-01-01 --end 2026-01-18
+STEP 4: MODEL COMPARISON
+.\venv\Scripts\python.exe -m src.analysis.compare_models --ticker AAPL --start 2018-01-01 --end 2026-03-01
 
-
-STEP 5: LAUNCH DASHBOARD (from project root!)
------------------------------------------------------------------
-# Make sure you're in the project root directory first
-cd /path/to/ai_trading_bot
-
-# Then run:
-streamlit run src/dashboard/app.py
-
-# Or use the helper script (automatically changes to project root):
-python src/dashboard/run_dashboard.py
-
-
-OTHER TICKERS (optional)
------------------------------------------------------------------
-# Replace AAPL with: GOOGL, TSLA, or BTC-USD
-# Example:
-python -m src.features.build_features --ticker GOOGL --start 2018-01-01 --end 2026-01-18
-python -m src.models.train_lstm --ticker GOOGL --start 2018-01-01 --end 2026-01-18 --seq_len 30 --epochs 100
-# ... etc
-
-
-WHAT'S IMPROVED?
-=================================================================
-✓ LSTM: Bidirectional layers, batch normalization, L2 regularization
-✓ Features: 5 → 16 indicators (MACD, Bollinger Bands, momentum)
-✓ Dashboard: Candlestick charts, technical indicators, training history
-✓ Visualizations: Feature importance, confusion matrices, residual plots
-=================================================================
+STEP 5: LAUNCH DASHBOARD
+.\venv\Scripts\python.exe -m streamlit run src/dashboard/app.py
